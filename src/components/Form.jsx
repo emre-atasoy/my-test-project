@@ -1,21 +1,38 @@
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import useDarkMode from "../useDarkMode";
+import useAxios from "../useAxios";
 
 const initial = {firstName:"",email:"",password:""};
-function Form() {
+function Form({isDarkMode,setIsDarkMode}) {
     const {register,handleSubmit, formState:{errors} } = useForm({defaultValues:initial,
         mode:"all",
 })
-
-
-const FormSubmit=(data) => {
-    console.log(data);
-    toast.success(`Başarıyla giriş yaptınız.${data.firstName}`)
-
+const {login,token,loading,error} = useAxios();
+const FormSubmit= async (data) => {
+    const t = await login(data.email,data.password);
+    if (t) toast.success(`Başarıyla giriş yaptınız. ${data.firstName}`);
+    else toast.error("Email veya şifre yanlış!");
 }
 
 return (
 <div className="max-w-xl m-auto">
+        <button
+type="button"
+style={{
+    padding:"8px 16px",
+    background:"black",
+    color:"white",
+    border:"none",
+    cursor:"pointer",
+    margin:"40px"
+    
+}}
+onClick={() => setIsDarkMode(prev => !prev)}
+>
+    {isDarkMode ? "Dark Mod" : "Light Mode"}
+</button>
+
  <h1 className="text-3xl font-bold text-gray-400 mb-8">Hoşgeldin!</h1>
     <form onSubmit={handleSubmit(FormSubmit)} className="flex flex-col gap-4">
 <div className="flex flex-col">
@@ -90,6 +107,7 @@ style={{
 </button>
 
     </form>
+
 </div>
 )
 }
