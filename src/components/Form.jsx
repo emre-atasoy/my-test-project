@@ -1,39 +1,42 @@
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
-import useDarkMode from "../useDarkMode";
 import useAxios from "../useAxios";
+import { useNavigate } from "react-router-dom";
+import useLocalStorage from "../useLocaleStroage";
 
 const initial = {firstName:"",email:"",password:""};
 function Form({isDarkMode,setIsDarkMode}) {
     const {register,handleSubmit, formState:{errors} } = useForm({defaultValues:initial,
         mode:"all",
 })
+const [user,setUser] = useLocalStorage("user" , {});
 const {login,token,loading,error} = useAxios();
-const FormSubmit= async (data) => {
-    const t = await login(data.email,data.password);
-    if (t) toast.success(`Başarıyla giriş yaptınız. ${data.firstName}`);
-    else toast.error("Email veya şifre yanlış!");
-}
+const navigate = useNavigate();
+const FormSubmit = async (data) => {
+  const t = await login(data.email, data.password);
+  if (t) {
+    toast.dark(`Başarıyla giriş yaptınız, ${data.firstName}`);
+    setUser(data);
+    navigate("/profile", { state: { user: data} });
+  } else {
+    toast.error("Email veya şifre yanlış!");
+  }
+};
+
 
 return (
 <div className="max-w-xl m-auto">
         <button
 type="button"
-style={{
-    padding:"8px 16px",
-    background:"black",
-    color:"white",
-    border:"none",
-    cursor:"pointer",
-    margin:"40px"
-    
-}}
+className={`border-2 p-2 rounded mt-13 cursor-pointer ${
+    isDarkMode ? 'bg-[#4d331a] text-black border-black' : 'bg-white text-black border-gray-300'
+  }`}
 onClick={() => setIsDarkMode(prev => !prev)}
 >
     {isDarkMode ? "Dark Mod" : "Light Mode"}
 </button>
 
- <h1 className="text-3xl font-bold text-gray-400 mb-8">Hoşgeldin!</h1>
+ <h1 className="text-3xl font-bold text-[#966436] mb-8 pt-8">Hoşgeldin!</h1>
     <form onSubmit={handleSubmit(FormSubmit)} className="flex flex-col gap-4">
 <div className="flex flex-col">
     <label htmlFor="firstName">Ad: </label>
@@ -97,8 +100,8 @@ placeholder="Şifreni gir..."
 type="submit"
 style={{
     padding:"8px 16px",
-    background:"#654321",
-    color:"white",
+    background:"#4d331a",
+    color:"black",
     border:"none",
     cursor:"pointer"
 }}
